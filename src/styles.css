@@ -360,5 +360,5 @@ body { background-attachment: fixed; }
 
 /* Fondo: cuadrícula de puntos suave */
 .blob { display: none; }
-body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.4px); background-size: 26px 26px; background-attachment: fixed; }
-.aurora { opacity: 1; background: linear-gradient(180deg, color-mix(in srgb, var(--c, #6c72ff) 10%, transparent), transparent 55%); }
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1.3px); background-size: 32px 32px; background-attachment: fixed; }
+.aurora { opacity: 1; background: linear-gradient(180deg, color-mix(in srgb, var(--c, #6c72ff) 5%, transparent), transparent 45%); }
