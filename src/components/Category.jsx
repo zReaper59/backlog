@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Plus, Search, Pencil, Calendar, X, LayoutGrid, ListOrdered } from 'lucide-react'
 import { CATS, STATUS_KEYS, STATUS_ICON, itemAccent, catAccent, fmtDate } from '../data.js'
-import { Poster, StatusPill, Ring } from './Poster.jsx'
+import { Poster, fast, StatusPill, Ring } from './Poster.jsx'
 import Drawer from './Drawer.jsx'
 import Tierlist from './Tierlist.jsx'
 
@@ -45,7 +45,7 @@ export default function Category({ k, items, focusId, onSave, onDelete, tiers, s
   return (
     <main className="page cat" style={cur ? itemAccent(cur) : catAccent(k)}>
       <div className="aurora" />
-      {cur?.img && <div className="bgimg" style={{ backgroundImage: `url("${cur.img.replace(/"/g, '%22')}")` }} />}
+      {cur?.img && <div className="bgimg" style={{ backgroundImage: `url("${fast(cur.img, 800).replace(/"/g, '%22')}")` }} />}
       <div className="inner">
         <div className="viewsw">
           <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><LayoutGrid size={15} />Colección</button>
