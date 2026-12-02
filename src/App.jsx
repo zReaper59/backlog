@@ -45,6 +45,12 @@ function Backlog({ me, theme, setTheme, onLogout }) {
     return () => removeEventListener('pagehide', flush)
   }, [])
 
+  // Primera vez en este navegador: se descarga lo publicado
+  useEffect(() => {
+    if (me.data) return
+    api.profile(me.user).then(p => { setDb(normalize(p.data)); setTiers(p.tiers || {}) }).catch(() => {})
+  }, [])
+
   const publishNow = async () => {
     const c = ghConf()
     if (!c.token) {
@@ -56,14 +62,6 @@ function Backlog({ me, theme, setTheme, onLogout }) {
     }
     try { await api.save(db, tiers); await publish(); alert('Publicado. Los amigos lo verán en cuanto termine el despliegue (~1 min).') }
     catch (e) { alert(e.message); if (/token|permiso/i.test(e.message)) setGhConf({ ...ghConf(), token: '' }) }
-  }
-
-  const pullNow = async () => {
-    if (!confirm('Esto reemplaza tu backlog de este navegador por el publicado en GitHub. ¿Continuar?')) return
-    try {
-      const p = await api.profile(me.user)
-      setDb(normalize(p.data)); setTiers(p.tiers || {})
-    } catch (e) { alert(e.message) }
   }
 
   const logout = async () => {
@@ -92,20 +90,9 @@ function Backlog({ me, theme, setTheme, onLogout }) {
 
   const go = (t, id = null) => { setFocus(id); setTab(t); window.scrollTo({ top: 0 }) }
 
-  const exportData = () => {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ data: db, tiers }, null, 2)], { type: 'application/json' }))
-    a.download = `${me.user}.json`
-    a.click()
-  }
-  const importData = async file => {
-    if (!file) return
-    try { { const j = JSON.parse(await file.text()); setDb(normalize(j.data || j)); if (j.tiers) setTiers(j.tiers) } } catch { alert('Archivo no válido') }
-  }
-
   return (
     <>
-      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} onExport={exportData} onImport={importData} user={me.user} onLogout={logout} onPublish={publishNow} onPull={pullNow} />
+      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
       {tab === 'home' ? <Home key="home" db={db} open={go} go={go} />
         : tab === 'friends' ? <Friends key="friends" />
         : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
