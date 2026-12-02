@@ -32,9 +32,13 @@ export default function Home({ db, open, go }) {
       <div className="blob" style={{ width: 520, height: 520, background: '#6c72ff', top: -160, right: -100 }} />
       <div className="blob" style={{ width: 440, height: 440, background: '#ff6f61', bottom: -200, left: '8%', animationDelay: '-4s' }} />
       <div className="blob" style={{ width: 340, height: 340, background: '#20c3a0', top: '35%', left: '48%', animationDelay: '-8s' }} />
-      <div className="inner">
+      <div className="inner homegrid">
+        <div className="hleft">
         <h1 className="hero-title">Todo lo que quieres<br /><em>jugar, ver y escuchar.</em></h1>
         <p className="hero-sub">Tu backlog de videojuegos, películas, series y música, con fechas, progreso, notas y puntuaciones sobre 100.</p>
+        <Row title="Ahora mismo" Icon={Play} entries={doing} open={open} empty="Nada en curso. Marca algo como «en curso» para verlo aquí." />
+        <Row title="Mejor valorados" Icon={Star} entries={top} open={open} empty="Aún no hay notas. Puntúa algo del 0 al 100." />
+        </div>
         <div className="tiles">
           {KEYS.map(k => {
             const c = CATS[k], items = db[k]
@@ -50,8 +54,6 @@ export default function Home({ db, open, go }) {
             )
           })}
         </div>
-        <Row title="Ahora mismo" Icon={Play} entries={doing} open={open} empty="Nada en curso. Marca algo como «en curso» para verlo aquí." />
-        <Row title="Mejor valorados" Icon={Star} entries={top} open={open} empty="Aún no hay notas. Puntúa algo del 0 al 100." />
       </div>
     </main>
   )
