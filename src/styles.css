@@ -357,3 +357,8 @@ body { background-attachment: fixed; }
 .sort { min-width: 0; width: auto; padding: 11px 38px 11px 16px; appearance: none; -webkit-appearance: none; cursor: pointer; color: var(--ink); background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
 .sort option { background: var(--solid); color: var(--ink); }
 .tile > .ti { position: absolute; top: 18px; right: 18px; }
+
+/* Fondo: cuadrícula de puntos suave */
+.blob { display: none; }
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.4px); background-size: 26px 26px; background-attachment: fixed; }
+.aurora { opacity: 1; background: linear-gradient(180deg, color-mix(in srgb, var(--c, #6c72ff) 10%, transparent), transparent 55%); }
