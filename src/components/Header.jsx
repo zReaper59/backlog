@@ -1,8 +1,8 @@
 import { useRef } from 'react'
-import { LayoutGrid, Download, Upload, Sun, Moon, Users, LogOut, CloudUpload } from 'lucide-react'
+import { LayoutGrid, Download, Upload, Sun, Moon, Users, LogOut, CloudUpload, CloudDownload } from 'lucide-react'
 import { CATS, KEYS } from '../data.js'
 
-export default function Header({ tab, setTab, theme, setTheme, onExport, onImport, user, onLogout, onPublish }) {
+export default function Header({ tab, setTab, theme, setTheme, onExport, onImport, user, onLogout, onPublish, onPull }) {
   const file = useRef(null)
   const tabs = [['home', 'Inicio', LayoutGrid, 238], ...KEYS.map(k => [k, CATS[k].name, CATS[k].Icon, CATS[k].h]), ['friends', 'Amigos', Users, 160]]
   return (
@@ -17,6 +17,7 @@ export default function Header({ tab, setTab, theme, setTheme, onExport, onImpor
       </nav>
       <div className="hactions">
         <span className="whoami">{user}</span>
+        <button className="ibtn" title="Cargar mi backlog desde GitHub" onClick={onPull}><CloudDownload size={18} /></button>
         <button className="ibtn" title="Publicar en GitHub" onClick={onPublish}><CloudUpload size={18} /></button>
         <button className="ibtn" title="Exportar copia" onClick={onExport}><Download size={18} /></button>
         <button className="ibtn" title="Importar copia" onClick={() => file.current.click()}><Upload size={18} /></button>

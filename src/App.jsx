@@ -58,6 +58,14 @@ function Backlog({ me, theme, setTheme, onLogout }) {
     catch (e) { alert(e.message); if (/token|permiso/i.test(e.message)) setGhConf({ ...ghConf(), token: '' }) }
   }
 
+  const pullNow = async () => {
+    if (!confirm('Esto reemplaza tu backlog de este navegador por el publicado en GitHub. ¿Continuar?')) return
+    try {
+      const p = await api.profile(me.user)
+      setDb(normalize(p.data)); setTiers(p.tiers || {})
+    } catch (e) { alert(e.message) }
+  }
+
   const logout = async () => {
     try { await api.save(db, tiers) } catch { /* se cierra igualmente */ }
     await api.logout().catch(() => {})
@@ -97,7 +105,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
 
   return (
     <>
-      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} onExport={exportData} onImport={importData} user={me.user} onLogout={logout} onPublish={publishNow} />
+      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} onExport={exportData} onImport={importData} user={me.user} onLogout={logout} onPublish={publishNow} onPull={pullNow} />
       {tab === 'home' ? <Home key="home" db={db} open={go} go={go} />
         : tab === 'friends' ? <Friends key="friends" />
         : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
