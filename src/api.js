@@ -66,6 +66,14 @@ export const api = {
       return { user, counts, published: !!p }
     }))
   },
+  async goals() {
+    const me = localStorage.getItem(SESSION)
+    const names = Object.keys(await users()).filter(u => u !== me)
+    return Promise.all(names.map(async user => {
+      const p = await get(`data/${user}.json`).catch(() => null)
+      return { user, goals: p?.tiers?.__goals || [] }
+    }))
+  },
   async profile(user) {
     const p = await get(`data/${user}.json`).catch(() => { throw new Error(`${user} aún no ha publicado su backlog`) })
     return { user, data: p.data || {}, tiers: p.tiers || {} }

@@ -93,7 +93,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   return (
     <>
       <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
-      {tab === 'home' ? <Home key="home" db={db} open={go} go={go} />
+      {tab === 'home' ? <Home key="home" user={me.user} db={db} tiers={tiers} setTiers={setTiers} />
         : tab === 'friends' ? <Friends key="friends" />
         : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
     </>

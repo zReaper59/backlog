@@ -1,60 +1,87 @@
-import { Play, Star } from 'lucide-react'
-import { CATS, KEYS, catAccent } from '../data.js'
-import { Poster } from './Poster.jsx'
+import { useEffect, useState } from 'react'
+import { Check, Gift, Pencil, Plus, X } from 'lucide-react'
+import { api } from '../api.js'
+import { fast } from './Poster.jsx'
 
-function Row({ title, Icon, entries, open, empty }) {
+const SLOTS = 6 // 5 objetivos + 1 bonus
+const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+
+function Editor({ goal, games, onSave, onClose }) {
+  const [t, setT] = useState(goal?.title || '')
+  const [img, setImg] = useState(goal?.img || '')
+  const [done, setDone] = useState(!!goal?.done)
+  const pick = v => {
+    setT(v)
+    const m = games.find(g => g.title === v)
+    if (m?.img) setImg(m.img)
+  }
   return (
-    <div className="hrow">
-      <h3><Icon size={18} />{title}</h3>
-      {entries.length ? (
-        <div className="hscroll">
-          {entries.map(([k, i]) => (
-            <button key={i.id} className="hitem" onClick={() => open(k, i.id)}>
-              <Poster item={i} k={k} className="hposter">
-                {i.score != null && <span className="sc" style={{ "--s": i.score + "%" }}>{i.score}</span>}
-              </Poster>
-              <b>{i.title || 'Sin título'}</b>
-              <small>{CATS[k].name}</small>
-            </button>
-          ))}
-        </div>
-      ) : <p className="muted">{empty}</p>}
+    <div className="geditor">
+      <button className="gclose" onClick={onClose}><X size={16} /></button>
+      <label>Juego<input list="mygames" value={t} onChange={e => pick(e.target.value)} placeholder="Título" autoFocus /></label>
+      <datalist id="mygames">{games.map(g => <option key={g.id} value={g.title} />)}</datalist>
+      <label>Portada (URL)<input value={img} onChange={e => setImg(e.target.value)} placeholder="https://…" /></label>
+      <label className="gchk"><input type="checkbox" checked={done} onChange={e => setDone(e.target.checked)} />Conseguido</label>
+      <div className="gbtns">
+        {goal?.title && <button className="btn ghost" onClick={() => onSave(null)}>Quitar</button>}
+        <button className="btn" onClick={() => onSave(t.trim() ? { title: t.trim(), img: img.trim(), done } : null)}>Guardar</button>
+      </div>
     </div>
   )
 }
 
-export default function Home({ db, open, go }) {
-  const all = KEYS.flatMap(k => db[k].map(i => [k, i]))
-  const doing = all.filter(([, i]) => i.status === 'doing')
-  const top = all.filter(([, i]) => i.score != null).sort((a, b) => b[1].score - a[1].score).slice(0, 12)
+export default function Home({ user, db, tiers, setTiers }) {
+  const [others, setOthers] = useState([])
+  const [edit, setEdit] = useState(null)
+  useEffect(() => { api.goals().then(setOthers).catch(() => {}) }, [])
+
+  const mine = Array.from({ length: SLOTS }, (_, i) => (tiers.__goals || [])[i] || null)
+  const setSlot = (i, g) => {
+    const next = [...mine]; next[i] = g
+    setTiers({ ...tiers, __goals: next })
+    setEdit(null)
+  }
+  const people = [{ user, goals: mine, me: true }, ...others]
+
   return (
-    <main className="page home" style={{ '--c': '#6c72ff', '--c2': '#ff6f61' }}>
-      <div className="blob" style={{ width: 520, height: 520, background: '#6c72ff', top: -160, right: -100 }} />
-      <div className="blob" style={{ width: 440, height: 440, background: '#ff6f61', bottom: -200, left: '8%', animationDelay: '-4s' }} />
-      <div className="blob" style={{ width: 340, height: 340, background: '#20c3a0', top: '35%', left: '48%', animationDelay: '-8s' }} />
-      <div className="inner homegrid">
-        <div className="hleft">
-        <h1 className="hero-title">Todo lo que quieres<br /><em>jugar, ver y escuchar.</em></h1>
-        <p className="hero-sub">Tu backlog de videojuegos, películas, series y música, con fechas, progreso, notas y puntuaciones sobre 100.</p>
-        <Row title="Ahora mismo" Icon={Play} entries={doing} open={open} empty="Nada en curso. Marca algo como «en curso» para verlo aquí." />
-        <Row title="Mejor valorados" Icon={Star} entries={top} open={open} empty="Aún no hay notas. Puntúa algo del 0 al 100." />
-        </div>
-        <div className="tiles">
-          {KEYS.map(k => {
-            const c = CATS[k], items = db[k]
-            const done = items.filter(i => i.status === 'done').length
-            return (
-              <button key={k} className="tile" style={catAccent(k)} onClick={() => go(k)}>
-                <span className="ti"><c.Icon size={22} /></span>
-                <span className="big">{items.length}</span>
-                <h3>{c.name}</h3>
-                <span className="meter"><i style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} /></span>
-                <small>{done} completados · {items.filter(i => i.status === 'doing').length} en curso</small>
-              </button>
-            )
-          })}
-        </div>
+    <main className="page home slabs">
+      <div className="slabrow">
+        {people.map((p, pi) => {
+          const goals = Array.from({ length: SLOTS }, (_, i) => p.goals?.[i] || null)
+          const n = goals.filter(x => x?.title).length, d = goals.filter(x => x?.done).length
+          return (
+            <section className="slab" key={p.user} style={{ '--ph': hue(p.user), '--i': pi }}>
+              <div className="bigname" aria-hidden>{p.user}</div>
+              <div className="orb o1" /><div className="orb o2" />
+              <header>
+                <span className="avatar">{p.user[0].toUpperCase()}</span>
+                <div><h2>{p.user}{p.me && <i>tú</i>}</h2><small>{d} de {n} conseguidos</small></div>
+              </header>
+              <div className="prog"><i style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></div>
+              <div className="deck">
+                {goals.map((x, i) => {
+                  const u = x?.img ? `url("${fast(x.img, 500).replace(/"/g, '%22')}")` : null
+                  const st = u ? { backgroundImage: u, '--img': u } : { '--h': hue(x?.title || i) }
+                  return (
+                    <div key={i} className={`gi ${i === 5 ? 'bonus' : ''} ${x?.title ? '' : 'empty'} ${x?.done ? 'done' : ''} ${p.me ? 'mine' : ''}`} onClick={p.me ? () => setEdit(i) : undefined}>
+                      <div className="gp" style={st}>
+                        <span className="gnum">{i === 5 ? '★' : i + 1}</span>
+                        {!x?.title && (p.me ? <Plus size={26} /> : null)}
+                        {x?.done && <span className="gcheck"><Check size={14} /></span>}
+                      </div>
+                      <div className="gmeta">
+                        <span className="gn">{i === 5 ? <Gift size={13} /> : i + 1}</span>
+                        <b>{x?.title || (p.me ? 'Elegir juego' : 'Sin elegir')}</b>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
       </div>
+      {edit != null && <div className="gmodal" onClick={() => setEdit(null)}><div onClick={e => e.stopPropagation()}><Editor key={edit} goal={mine[edit]} games={db.games} onSave={x => setSlot(edit, x)} onClose={() => setEdit(null)} /></div></div>}
     </main>
   )
 }
