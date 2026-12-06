@@ -19,7 +19,6 @@ button { cursor: pointer; background: none; border: 0; text-align: inherit; }
 /* ---------- Cabecera ---------- */
 .header { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 10px max(20px,3vw); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(20px) saturate(1.4); border-bottom: 1px solid var(--line); }
 .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: -.5px; justify-self: start; }
-.logo i { width: 28px; height: 28px; border-radius: 9px; background: #8189b8; box-shadow: 0 6px 18px -4px #8189b888; }
 .tabs { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
 .tabs button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: .3s; }
 .tabs button:hover { color: var(--ink); }
@@ -283,7 +282,6 @@ button { cursor: pointer; background: none; border: 0; text-align: inherit; }
 .tabs button.on { background: none; color: var(--ink); box-shadow: none; }
 .tabs button.on::after { transform: scaleX(1); }
 .tabs button.on svg { color: var(--nc); }
-.logo i { border-radius: 8px; box-shadow: none; }
 .ibtn { border-radius: 10px; background: none; width: 36px; height: 36px; }
 .page { min-height: calc(100vh - 60px); }
 .tile::before { background: color-mix(in srgb, var(--c) 7%, transparent); }
@@ -512,3 +510,5 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .gi.bonus .gmeta b { color: var(--ink); font-size: 14px; }
 .gi.bonus .gmeta::before { background: #c9a24a; }
 .gi .gcheck { top: 8px; bottom: auto; right: 8px; width: 24px; height: 24px; box-shadow: none; }
+
+.logo img { height: 28px; width: auto; }
