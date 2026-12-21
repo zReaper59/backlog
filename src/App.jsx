@@ -5,6 +5,7 @@ import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
 import Category from './components/Category.jsx'
 import Friends from './components/Friends.jsx'
+import Phrases from './components/Phrases.jsx'
 import Auth from './components/Auth.jsx'
 
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
@@ -95,6 +96,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
       <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
       {tab === 'home' ? <Home key="home" user={me.user} db={db} tiers={tiers} setTiers={setTiers} />
         : tab === 'friends' ? <Friends key="friends" />
+        : tab === 'phrases' ? <Phrases key="phrases" user={me.user} tiers={tiers} setTiers={setTiers} />
         : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
     </>
   )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Gift, Pencil, Plus, X } from 'lucide-react'
+import { Check, Pencil, Plus, X } from 'lucide-react'
 import { api } from '../api.js'
 import { fast } from './Poster.jsx'
 
@@ -60,17 +60,17 @@ export default function Home({ user, db, tiers, setTiers }) {
               <div className="prog"><i style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></div>
               <div className="deck">
                 {goals.map((x, i) => {
-                  const u = x?.img ? `url("${fast(x.img, 500).replace(/"/g, '%22')}")` : null
+                  const u = x?.img ? `url("${fast(x.img).replace(/"/g, '%22')}")` : null
                   const st = u ? { backgroundImage: u, '--img': u } : { '--h': hue(x?.title || i) }
                   return (
                     <div key={i} className={`gi ${i === 5 ? 'bonus' : ''} ${x?.title ? '' : 'empty'} ${x?.done ? 'done' : ''} ${p.me ? 'mine' : ''}`} onClick={p.me ? () => setEdit(i) : undefined}>
                       <div className="gp" style={st}>
-                        <span className="gnum">{i === 5 ? '★' : i + 1}</span>
+                        <span className="gnum">{i === 5 ? '+' : i + 1}</span>
                         {!x?.title && (p.me ? <Plus size={26} /> : null)}
                         {x?.done && <span className="gcheck"><Check size={14} /></span>}
                       </div>
                       <div className="gmeta">
-                        <span className="gn">{i === 5 ? <Gift size={13} /> : i + 1}</span>
+                        <span className="gn">{i + 1}</span>
                         <b>{x?.title || (p.me ? 'Elegir juego' : 'Sin elegir')}</b>
                       </div>
                     </div>

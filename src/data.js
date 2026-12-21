@@ -7,7 +7,7 @@ export const STATUS_ICON = { all: Layers, pending: Clock, doing: Play, done: Che
 // ratio: formato de portada. Vertical para todo salvo música (cuadrado de álbum)
 export const CATS = {
   games: {
-    name: 'Videojuegos', Icon: Gamepad2, h: 238, h2: 290, kick: 'Backlog', noun: 'videojuegos', ratio: '3 / 4', min: 150,
+    name: 'Videojuegos', Icon: Gamepad2, h: 238, h2: 290, kick: 'Backlog', noun: 'videojuegos', ratio: '2 / 3', min: 150,
     verbs: { pending: 'Pendiente', doing: 'Jugando', done: 'Terminado', drop: 'Abandonado' },
     fields: [['platform', 'Plataforma', 'text', 'PC, PS5, Switch…'], ['genre', 'Género', 'text', 'RPG, Aventura…'], ['hours', 'Horas jugadas', 'number'], ['pct', 'Progreso %', 'number']],
     sub: i => [i.platform, i.genre].filter(Boolean).join(' · '),

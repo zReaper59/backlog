@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Check, Trash2 } from 'lucide-react'
 import { CATS, STATUS_KEYS, itemAccent, catAccent, today } from '../data.js'
 import { Poster } from './Poster.jsx'
@@ -35,7 +36,7 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
     </label>
   )
 
-  return (
+  return createPortal(
     <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <form className="drawer" style={item ? itemAccent(d) : catAccent(k)} onSubmit={submit}>
         <div className="dhead">
@@ -83,6 +84,7 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
           </div>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -66,6 +66,14 @@ export const api = {
       return { user, counts, published: !!p }
     }))
   },
+  async names() { return Object.keys(await users()) },
+  // Frases publicadas por los demás
+  async phrases() {
+    const me = localStorage.getItem(SESSION)
+    const names = Object.keys(await users()).filter(u => u !== me)
+    const all = await Promise.all(names.map(u => get(`data/${u}.json`).catch(() => null)))
+    return all.flatMap(p => p?.tiers?.__phrases || [])
+  },
   async goals() {
     const me = localStorage.getItem(SESSION)
     const names = Object.keys(await users()).filter(u => u !== me)

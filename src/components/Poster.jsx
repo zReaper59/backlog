@@ -1,11 +1,11 @@
 import { CATS, STATUS_ICON, itemAccent } from '../data.js'
 
 // Redimensiona y comprime las portadas con un proxy gratuito con caché (images.weserv.nl)
-export const fast = (u, w = 600) => /^https?:/.test(u) ? `https://images.weserv.nl/?url=${encodeURIComponent(u)}&w=${w}&output=webp&q=80` : u
+export const fast = (u, w = 600, h = 900) => /^https?:/.test(u) ? `https://images.weserv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&output=webp&q=85` : u
 
 export function Poster({ item, k, className = '', style, children }) {
   const { Icon } = CATS[k]
-  const img = item.img ? { backgroundImage: `url("${fast(item.img).replace(/"/g, '%22')}")` } : null
+  const img = item.img ? { backgroundImage: `url("${fast(item.img, 600, k === 'music' ? 600 : 900).replace(/"/g, '%22')}")` } : null
   return (
     <div className={`poster ${className}`} style={{ '--ratio': CATS[k].ratio, ...itemAccent(item), ...img, ...style }}>
       {!item.img && <Icon className="poster-wm" />}
