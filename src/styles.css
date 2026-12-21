@@ -444,7 +444,6 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .gi.mine { cursor: pointer; }
 .gi .gp { rotate: none; transform: none; animation: none; aspect-ratio: 2/3; border-radius: 12px; padding: 0; display: grid; place-items: center; box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); border: 1px solid var(--line); transition: none; filter: none !important; }
 .gi .gp::after { display: none; }
-.gi.mine:hover .gp { outline: 2px solid var(--ink); outline-offset: 2px; }
 .gi.empty .gp { background: color-mix(in srgb, var(--solid) 45%, transparent); border: 2px dashed var(--line); color: var(--muted); box-shadow: none; }
 .gi .gcheck { position: absolute; top: 8px; right: 8px; }
 .gmeta { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
@@ -498,8 +497,7 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .logo img { height: 28px; width: auto; }
 
 /* ---------- Juego extra ---------- */
-.gi.bonus .gp { outline: 1px dashed hsl(var(--ph) 45% 65%); outline-offset: 4px; }
-.gi.bonus.mine:hover .gp { outline: 2px solid var(--ink); }
+.gi.bonus .gp { outline: 2px solid hsl(var(--ph) 45% 65%); outline-offset: 3px; }
 
 /* ---------- Inteligencia ---------- */
 .phform { display: grid; grid-template-columns: 1fr 180px auto; gap: 10px; margin-bottom: 26px; }
@@ -514,3 +512,8 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .phcard small { display: block; color: var(--muted); }
 .phcard .avatar { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: hsl(var(--ph) 32% 50%); color: #fff; font-weight: 800; flex: none; }
 @media (max-width: 640px) { .phform { grid-template-columns: 1fr; } }
+
+/* Sin borde sobre la foto: la imagen se repetía por debajo y se veía rara */
+.gi:not(.empty) .gp { border: 0; }
+.gi .gp { transition: transform .2s, box-shadow .2s; }
+.gi.mine:hover .gp { transform: translateY(-4px); box-shadow: 0 16px 28px -12px rgba(0,0,0,.7); }
