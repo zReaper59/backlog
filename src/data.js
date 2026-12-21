@@ -116,3 +116,7 @@ export function loadData() {
   } catch { /* datos corruptos: se reinicia */ }
   return initialData()
 }
+
+// Color fijo de cada persona; a un usuario nuevo se le asigna uno a partir del nombre
+const USER_HUES = { reaper: 265, victor: 130, tristan: 355, paula: 190, belda: 38 }
+export const userHue = n => USER_HUES[String(n).toLowerCase()] ?? hash(String(n)) % 360

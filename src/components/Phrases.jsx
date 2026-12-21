@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { api } from '../api.js'
-import { uid } from '../data.js'
+import { uid, userHue } from '../data.js'
 
-const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
 const day = iso => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 
 export default function Phrases({ user, tiers, setTiers }) {
@@ -41,7 +40,7 @@ export default function Phrases({ user, tiers, setTiers }) {
         </form>
         <div className="phlist">
           {all.map(p => (
-            <article className="phcard" key={p.id} style={{ '--ph': hue(p.who) }}>
+            <article className="phcard" key={p.id} style={{ '--ph': userHue(p.who) }}>
               <blockquote>“{p.text}”</blockquote>
               <footer>
                 <span className="avatar">{p.who[0].toUpperCase()}</span>

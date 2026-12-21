@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, Pencil, Plus, X } from 'lucide-react'
 import { api } from '../api.js'
+import { userHue } from '../data.js'
 import { fast } from './Poster.jsx'
 
 const SLOTS = 6 // 5 objetivos + 1 bonus
@@ -50,7 +51,7 @@ export default function Home({ user, db, tiers, setTiers }) {
           const goals = Array.from({ length: SLOTS }, (_, i) => p.goals?.[i] || null)
           const n = goals.filter(x => x?.title).length, d = goals.filter(x => x?.done).length
           return (
-            <section className="slab" key={p.user} style={{ '--ph': hue(p.user), '--i': pi }}>
+            <section className="slab" key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
               <div className="bigname" aria-hidden>{p.user}</div>
               <div className="orb o1" /><div className="orb o2" />
               <header>

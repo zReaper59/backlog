@@ -517,3 +517,8 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .gi:not(.empty) .gp { border: 0; }
 .gi .gp { transition: transform .2s, box-shadow .2s; }
 .gi.mine:hover .gp { transform: translateY(-4px); box-shadow: 0 16px 28px -12px rgba(0,0,0,.7); }
+
+/* Colores de cada persona más marcados */
+.slab { background: linear-gradient(180deg, hsl(var(--ph) 55% 50% / .26), var(--glass) 55%); border-color: hsl(var(--ph) 55% 58% / .45); }
+.slab .avatar, .phcard .avatar { background: hsl(var(--ph) 55% 46%); }
+.gi.bonus .gp { outline-color: hsl(var(--ph) 65% 62%); }
