@@ -1,6 +1,6 @@
 import { LayoutGrid, Sun, Moon, Users, LogOut, CloudUpload } from 'lucide-react'
 import { CATS, KEYS } from '../data.js'
-import logo from '../assets/logo.svg'
+import logo from '../assets/logo.jpg'
 
 export default function Header({ tab, setTab, theme, setTheme, user, onLogout, onPublish }) {
   const tabs = [['home', 'Inicio', LayoutGrid, 238], ...KEYS.map(k => [k, CATS[k].name, CATS[k].Icon, CATS[k].h]), ['friends', 'Amigos', Users, 160]]
