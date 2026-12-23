@@ -62,7 +62,7 @@ export const api = {
     const names = Object.keys(await users()).filter(u => u !== me)
     return Promise.all(names.map(async user => {
       const p = await get(`data/${user}.json`).catch(() => null)
-      const counts = Object.fromEntries(['games', 'movies', 'series', 'music'].map(k => [k, p?.data?.[k]?.length || 0]))
+      const counts = Object.fromEntries(['games', 'movies', 'series', 'music', 'books'].map(k => [k, p?.data?.[k]?.length || 0]))
       return { user, counts, published: !!p }
     }))
   },

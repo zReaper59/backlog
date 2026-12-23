@@ -1,4 +1,4 @@
-import { Gamepad2, Film, Tv, Headphones, Clock, Play, Check, X, Layers, Calendar, Monitor } from 'lucide-react'
+import { Gamepad2, Film, Tv, Headphones, Clock, Play, Check, X, Layers, Calendar, Monitor, BookOpen } from 'lucide-react'
 
 export const STORAGE_KEY = 'backlog'
 export const STATUS_KEYS = ['pending', 'doing', 'done', 'drop']
@@ -33,6 +33,13 @@ export const CATS = {
     fields: [['artist', 'Artista', 'text'], ['kind', 'Tipo', 'select', ['Álbum', 'Single', 'EP', 'Playlist', 'Podcast']], ['year', 'Año', 'number'], ['listens', 'Nº de escuchas', 'number']],
     sub: i => [i.artist, i.kind].filter(Boolean).join(' · '),
     meta: i => [i.year && [Calendar, i.year], i.listens && [Headphones, `${i.listens} escuchas`]].filter(Boolean),
+  },
+  books: {
+    name: 'Libros', Icon: BookOpen, h: 95, h2: 140, kick: 'Biblioteca', noun: 'libros', ratio: '2 / 3', min: 140,
+    verbs: { pending: 'Por leer', doing: 'Leyendo', done: 'Leído', drop: 'Abandonado' },
+    fields: [['author', 'Autor', 'text'], ['genre', 'Género', 'text', 'Fantasía, Ensayo…'], ['pages', 'Páginas', 'number'], ['page', 'Página actual', 'number']],
+    sub: i => [i.author, i.genre].filter(Boolean).join(' · '),
+    meta: i => [i.pages && [BookOpen, `${i.pages} páginas`], i.page && [Play, i.pages ? `Página ${i.page} de ${i.pages}` : `Página ${i.page}`]].filter(Boolean),
   },
 }
 export const KEYS = Object.keys(CATS)
@@ -95,6 +102,7 @@ export function initialData() {
       sample({ title: 'Random Access Memories', artist: 'Daft Punk', kind: 'Álbum', year: 2013 }),
       sample({ title: 'Currents', artist: 'Tame Impala', kind: 'Álbum', year: 2015, status: 'done', score: 90 }),
     ],
+    books: [sample({ title: 'Dune', author: 'Frank Herbert', genre: 'Ciencia ficción', pages: 688 })],
   }
 }
 

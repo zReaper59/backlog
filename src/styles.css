@@ -522,3 +522,5 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 .slab { background: linear-gradient(180deg, hsl(var(--ph) 55% 50% / .26), var(--glass) 55%); border-color: hsl(var(--ph) 55% 58% / .45); }
 .slab .avatar, .phcard .avatar { background: hsl(var(--ph) 55% 46%); }
 .gi.bonus .gp { outline-color: hsl(var(--ph) 65% 62%); }
+
+@media (max-width: 1500px) { .tabs button { padding: 0 12px; gap: 6px; } .tabs button::after { left: 12px; right: 12px; } }

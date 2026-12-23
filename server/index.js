@@ -10,7 +10,7 @@ const DB_FILE = path.join(ROOT, 'data', 'db.json')
 const PORT = +process.env.PORT || 5173
 const HOST = process.env.HOST || '127.0.0.1'
 const MAX_BODY = 8 * 1024 * 1024
-const EMPTY = () => ({ games: [], movies: [], series: [], music: [] })
+const EMPTY = () => ({ games: [], movies: [], series: [], music: [], books: [] })
 
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true })
 let db = { users: {}, sessions: {} }

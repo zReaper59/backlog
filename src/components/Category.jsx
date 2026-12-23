@@ -31,7 +31,7 @@ export default function Category({ k, items, focusId, onSave, onDelete, tiers, s
   const avg = scored.length ? Math.round(scored.reduce((a, i) => a + i.score, 0) / scored.length) : '—'
   const count = st => items.filter(i => i.status === st).length
   const top = [...scored].sort((a, b) => b.score - a.score).slice(0, 4)
-  const extra = { games: ['hours', 'Horas jugadas'], movies: ['runtime', 'Minutos vistos'], series: ['episode', 'Episodios vistos'], music: ['listens', 'Escuchas'] }[k]
+  const extra = { games: ['hours', 'Horas jugadas'], movies: ['runtime', 'Minutos vistos'], series: ['episode', 'Episodios vistos'], music: ['listens', 'Escuchas'], books: ['page', 'Páginas leídas'] }[k]
   const extraSum = items.reduce((a, i) => a + (Number(i[extra[0]]) || 0), 0)
   const editing = edit && edit !== 'new' ? items.find(i => i.id === edit) : null
   const metas = cur ? [cur.start && [Calendar, `Inicio · ${fmtDate(cur.start)}`], cur.end && [Calendar, `Fin · ${fmtDate(cur.end)}`], ...c.meta(cur)].filter(Boolean) : []
