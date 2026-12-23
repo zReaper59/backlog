@@ -31,6 +31,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   // Cuenta con datos aún sin subir: se importa lo que hubiera guardado en este navegador
   const [db, setDb] = useState(() => (me.data ? normalize(me.data) : loadData()))
   const [tiers, setTiers] = useState(() => (me.data ? me.tiers || {} : readJSON('backlog-tiers') || {}))
+  const [ready, setReady] = useState(false)
   const [page, a, b, c] = useRoute()
   const tab = KEYS.includes(page) || page === 'phrases' || page === 'friends' ? page : 'home'
   const tried = useRef(new Set())
@@ -38,20 +39,54 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   latest.current = { db, tiers }
 
   useEffect(() => {
+    // No guardes la copia local antigua mientras se está descargando la versión de GitHub.
+    if (!ready) return
     const t = setTimeout(() => api.save(db, tiers).catch(() => {}), 500)
     return () => clearTimeout(t)
-  }, [db, tiers])
+  }, [db, tiers, ready])
   useEffect(() => {
+    if (!ready) return
     const flush = () => api.save(latest.current.db, latest.current.tiers, { keepalive: true }).catch(() => {})
     addEventListener('pagehide', flush)
     return () => removeEventListener('pagehide', flush)
-  }, [])
+  }, [ready])
 
-  // Primera vez en este navegador: se descarga lo publicado
+  // En cada navegador/dispositivo, GitHub es la fuente central al iniciar sesión.
+  // Se conserva una copia de seguridad local por si había cambios aún no publicados.
   useEffect(() => {
-    if (me.data) return
-    api.profile(me.user).then(p => { setDb(normalize(p.data)); setTiers(p.tiers || {}) }).catch(() => {})
-  }, [])
+    let cancelled = false
+    const sync = async () => {
+      try {
+        const p = await api.profile(me.user)
+        const dataKey = `bl-data-${me.user}`
+        const tiersKey = `bl-tiers-${me.user}`
+        const localData = readJSON(dataKey)
+        const localTiers = readJSON(tiersKey) || {}
+        const remoteData = normalize(p.data)
+        const remoteTiers = p.tiers || {}
+
+        if (localData && (
+          JSON.stringify(normalize(localData)) !== JSON.stringify(remoteData) ||
+          JSON.stringify(localTiers) !== JSON.stringify(remoteTiers)
+        )) {
+          localStorage.setItem(`bl-backup-${me.user}`, JSON.stringify({
+            savedAt: new Date().toISOString(), data: localData, tiers: localTiers
+          }))
+        }
+
+        if (!cancelled) {
+          setDb(remoteData)
+          setTiers(remoteTiers)
+        }
+      } catch {
+        // Si el usuario todavía no ha publicado, conserva los datos locales existentes.
+      } finally {
+        if (!cancelled) setReady(true)
+      }
+    }
+    sync()
+    return () => { cancelled = true }
+  }, [me.user])
 
   const publishNow = async () => {
     const c = ghConf()

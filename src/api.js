@@ -1,5 +1,5 @@
-// Versión estática: cuentas en public/users.json, datos propios en localStorage
-// y datos de los amigos en public/data/<usuario>.json
+// Cuentas en public/users.json. Cada usuario publica sus datos en GitHub;
+// el navegador conserva una copia local para trabajar y sincroniza al iniciar sesión.
 const base = import.meta.env.BASE_URL
 const get = async path => {
   const r = await fetch(base + path, { cache: 'no-store' })
@@ -83,7 +83,9 @@ export const api = {
     }))
   },
   async profile(user) {
-    const p = await get(`data/${user}.json`).catch(() => { throw new Error(`${user} aún no ha publicado su backlog`) })
+    // Evita reutilizar una copia cacheada del despliegue anterior de GitHub Pages.
+    const p = await get(`data/${encodeURIComponent(user)}.json?v=${Date.now()}`)
+      .catch(() => { throw new Error(`${user} aún no ha publicado su backlog`) })
     return { user, data: p.data || {}, tiers: p.tiers || {} }
   },
 }
