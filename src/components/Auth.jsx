@@ -20,7 +20,7 @@ export default function Auth({ onDone }) {
       <form className="authbox" onSubmit={submit}>
         <div className="logo"><i />backlog</div>
         <h1>Inicia sesión</h1>
-        <p className="muted">Tus videojuegos, películas, series, música y libros, en tu propia cuenta.</p>
+        <p className="muted">Tus videojuegos, películas, series, música y lecturas, en tu propia cuenta.</p>
         <label>Usuario<input autoFocus autoComplete="username" value={user} onChange={e => setUser(e.target.value)} /></label>
         <label>Contraseña<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={pass} onChange={e => setPass(e.target.value)} /></label>
         {err && <div className="autherr">{err}</div>}

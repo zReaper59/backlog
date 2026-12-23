@@ -35,7 +35,7 @@ export const CATS = {
     meta: i => [i.year && [Calendar, i.year], i.listens && [Headphones, `${i.listens} escuchas`]].filter(Boolean),
   },
   books: {
-    name: 'Libros', Icon: BookOpen, h: 95, h2: 140, kick: 'Biblioteca', noun: 'libros', ratio: '2 / 3', min: 140,
+    name: 'Lectura', Icon: BookOpen, h: 95, h2: 140, kick: 'Biblioteca', noun: 'lecturas', ratio: '2 / 3', min: 140,
     verbs: { pending: 'Por leer', doing: 'Leyendo', done: 'Leído', drop: 'Abandonado' },
     fields: [['author', 'Autor', 'text'], ['genre', 'Género', 'text', 'Fantasía, Ensayo…'], ['pages', 'Páginas', 'number'], ['page', 'Página actual', 'number']],
     sub: i => [i.author, i.genre].filter(Boolean).join(' · '),

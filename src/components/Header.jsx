@@ -9,7 +9,7 @@ export default function Header({ tab, setTab, theme, setTheme, user, onLogout, o
       <button className="logo" onClick={() => setTab('home')}><img src={logo} alt="backlog" />backlog</button>
       <nav className="tabs">
         {tabs.map(([id, label, Icon, h]) => (
-          <button key={id} className={tab === id ? 'on' : ''} style={{ '--nc': `hsl(${h} 42% 58%)` }} onClick={() => setTab(id)}>
+          <button key={id} className={tab === id ? 'on' : ''} style={{ '--nc': `hsl(${h} 42% 58%)` }} onClick={() => setTab(id)} aria-label={label}>
             <Icon size={17} /><span>{label}</span>
           </button>
         ))}

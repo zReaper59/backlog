@@ -33,11 +33,14 @@ export default function Tierlist({ k, items, tiers = {}, setTiers, readOnly }) {
   const dz = (id, before) => ({
     onDragOver: e => { e.preventDefault(); e.stopPropagation(); setOver(id) },
     onDrop: e => { e.preventDefault(); e.stopPropagation(); drop(id, before) },
+    // En táctil no hay arrastrar: se toca una portada y luego su destino
+    onClick: e => { e.stopPropagation(); if (drag) drop(id, before) },
   })
   const chip = i => (
     <div key={i.id} className={`tchip ${drag === i.id ? 'drag' : ''}`} draggable={!readOnly} title={i.title} style={itemAccent(i)}
       onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.id); setDrag(i.id) }}
-      onDragEnd={() => { setDrag(null); setOver(null) }} {...dz(rowOf(i.id), i.id)}>
+      onDragEnd={() => { setDrag(null); setOver(null) }} {...dz(rowOf(i.id), i.id)}
+      onClick={e => { e.stopPropagation(); if (readOnly) return; if (!drag) setDrag(i.id); else if (drag === i.id) setDrag(null); else drop(rowOf(i.id), i.id) }}>
       <Poster item={i} k={k} />
     </div>
   )
@@ -51,7 +54,7 @@ export default function Tierlist({ k, items, tiers = {}, setTiers, readOnly }) {
     <section className="tier" style={{ '--tr': c.ratio }}>
       <div className="tierbar">
         <h2>Tierlist · {c.name}</h2>
-        <p className="muted">{readOnly ? 'Tierlist de solo lectura.' : 'Arrastra las portadas a cada nivel. Suelta sobre otra para colocarla antes.'}</p>
+        <p className="muted">{readOnly ? 'Tierlist de solo lectura.' : 'Arrastra una portada, o tócala y después toca el nivel. Sobre otra portada, se coloca antes.'}</p>
         {!readOnly && <div className="tools">
           <button className="btn ghost" onClick={add}><Plus size={16} />Nivel</button>
           <button className="btn ghost" onClick={reset}><RotateCcw size={16} />Reiniciar</button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { KEYS, extractHue, loadData, normalize, uid } from './data.js'
 import { api, publish, ghConf, setGhConf } from './api.js'
+import { go, useRoute } from './route.js'
 import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
 import Category from './components/Category.jsx'
@@ -30,8 +31,8 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   // Cuenta con datos aún sin subir: se importa lo que hubiera guardado en este navegador
   const [db, setDb] = useState(() => (me.data ? normalize(me.data) : loadData()))
   const [tiers, setTiers] = useState(() => (me.data ? me.tiers || {} : readJSON('backlog-tiers') || {}))
-  const [tab, setTab] = useState('home')
-  const [focus, setFocus] = useState(null)
+  const [page, a, b, c] = useRoute()
+  const tab = KEYS.includes(page) || page === 'phrases' || page === 'friends' ? page : 'home'
   const tried = useRef(new Set())
   const latest = useRef({ db, tiers })
   latest.current = { db, tiers }
@@ -89,15 +90,13 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   }
   const remove = k => id => setDb(d => ({ ...d, [k]: d[k].filter(i => i.id !== id) }))
 
-  const go = (t, id = null) => { setFocus(id); setTab(t); window.scrollTo({ top: 0 }) }
-
   return (
     <>
-      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
+      <Header tab={tab} setTab={t => go(t === 'home' ? '' : t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
       {tab === 'home' ? <Home key="home" user={me.user} db={db} tiers={tiers} setTiers={setTiers} />
-        : tab === 'friends' ? <Friends key="friends" />
+        : tab === 'friends' ? <Friends key="friends" friend={a} sub={b} view={c} />
         : tab === 'phrases' ? <Phrases key="phrases" user={me.user} tiers={tiers} setTiers={setTiers} />
-        : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
+        : <Category key={tab} k={tab} view={a === 'tierlist' ? 'tier' : 'list'} setView={v => go(tab, v === 'tier' && 'tierlist')} items={db[tab]} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
     </>
   )
 }
