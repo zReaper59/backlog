@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Pencil, Plus, X } from 'lucide-react'
+import { Check, Crown, Plus, X } from 'lucide-react'
 import { api } from '../api.js'
 import { userHue } from '../data.js'
 import { fast } from './Poster.jsx'
@@ -42,46 +42,51 @@ export default function Home({ user, db, tiers, setTiers }) {
     setTiers({ ...tiers, __goals: next })
     setEdit(null)
   }
+  // Clasificación: más conseguidos primero; los empates comparten puesto
   const people = [{ user, goals: mine, me: true }, ...others]
+    .map(p => {
+      const goals = Array.from({ length: SLOTS }, (_, i) => p.goals?.[i] || null)
+      return { ...p, goals, n: goals.filter(x => x?.title).length, d: goals.filter(x => x?.done).length }
+    })
+    .sort((a, b) => b.d - a.d)
 
   return (
-    <main className="page home slabs">
-      <div className="slabrow">
-        {people.map((p, pi) => {
-          const goals = Array.from({ length: SLOTS }, (_, i) => p.goals?.[i] || null)
-          const n = goals.filter(x => x?.title).length, d = goals.filter(x => x?.done).length
-          return (
-            <section className="slab" key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
-              <div className="bigname" aria-hidden>{p.user}</div>
-              <div className="orb o1" /><div className="orb o2" />
-              <header>
-                <span className="avatar">{p.user[0].toUpperCase()}</span>
-                <div><h2>{p.user}{p.me && <i>tú</i>}</h2><small>{d} de {n} conseguidos</small></div>
-              </header>
-              <div className="prog"><i style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></div>
-              <div className="deck">
-                {goals.map((x, i) => {
-                  const u = x?.img ? `url("${fast(x.img).replace(/"/g, '%22')}")` : null
-                  const st = u ? { backgroundImage: u, '--img': u } : { '--h': hue(x?.title || i) }
-                  return (
-                    <div key={i} className={`gi ${i === 5 ? 'bonus' : ''} ${x?.title ? '' : 'empty'} ${x?.done ? 'done' : ''} ${p.me ? 'mine' : ''}`} onClick={p.me ? () => setEdit(i) : undefined}>
-                      <div className="gp" style={st}>
-                        <span className="gnum">{i === 5 ? '+' : i + 1}</span>
-                        {!x?.title && (p.me ? <Plus size={26} /> : null)}
-                        {x?.done && <span className="gcheck"><Check size={14} /></span>}
-                      </div>
-                      <div className="gmeta">
-                        <span className="gn">{i + 1}</span>
-                        <b>{x?.title || (p.me ? 'Elegir juego' : 'Sin elegir')}</b>
-                      </div>
-                    </div>
-                  )
-                })}
+    <main className="page race">
+      {people.map((p, pi) => {
+        const rank = people.findIndex(q => q.d === p.d) + 1
+        const lead = rank === 1 && p.d > 0
+        return (
+          <section className={`lane ${lead ? 'lead' : ''}`} key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
+            <span className="lbg" aria-hidden>{p.user}</span>
+            <header>
+              {people[0].d > 0 && <span className="rank">{rank}<small>º</small></span>}
+              <div className="ring" style={{ '--p': p.n ? p.d / p.n : 0 }}><span>{p.user[0].toUpperCase()}</span></div>
+              <div className="who">
+                <h2>{p.user}{lead && <Crown size={20} fill="currentColor" aria-label="líder" />}{p.me && <i>tú</i>}</h2>
+                <small>{p.d} de {p.n} conseguidos</small>
               </div>
-            </section>
-          )
-        })}
-      </div>
+            </header>
+            <div className="covers">
+              {p.goals.map((x, i) => {
+                const title = x?.title || (p.me ? 'Elegir juego' : 'Sin elegir')
+                return (
+                  <button key={i} title={title} aria-label={`${title}${x?.done ? ', conseguido' : ''}`}
+                    className={`cv ${i === 5 ? 'bonus' : ''} ${x?.title ? '' : 'empty'} ${x?.done ? 'done' : ''}`}
+                    onClick={p.me ? () => setEdit(i) : undefined}>
+                    <span className="art" style={x?.img ? { backgroundImage: `url("${fast(x.img).replace(/"/g, '%22')}")` } : undefined}>
+                      {!x?.title && p.me && <Plus size={22} />}
+                      {x?.title && !x.img && <em>{x.title}</em>}
+                    </span>
+                    {x?.done && <span className="stamp"><Check size={14} strokeWidth={3.5} /></span>}
+                    {i === 5 && <span className="tag">Bonus</span>}
+                    <span className="name">{title}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
       {edit != null && <div className="gmodal" onClick={() => setEdit(null)}><div onClick={e => e.stopPropagation()}><Editor key={edit} goal={mine[edit]} games={db.games} onSave={x => setSlot(edit, x)} onClose={() => setEdit(null)} /></div></div>}
     </main>
   )
