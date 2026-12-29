@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { KEYS, extractHue, loadData, normalize, uid } from './data.js'
-import { api, publish, ghConf, setGhConf } from './api.js'
+import { api, publish, ghConf, setGhConf, connect, sync } from './api.js'
 import { go, useRoute } from './route.js'
 import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
@@ -38,54 +38,32 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   const latest = useRef({ db, tiers })
   latest.current = { db, tiers }
 
+  const [status, setStatus] = useState('ok') // 'ok' | 'pending' | 'local' | mensaje de error
   useEffect(() => {
     // No guardes la copia local antigua mientras se está descargando la versión de GitHub.
     if (!ready) return
-    const t = setTimeout(() => api.save(db, tiers).catch(() => {}), 500)
+    const t = setTimeout(() => api.save(db, tiers, setStatus).catch(() => {}), 500)
     return () => clearTimeout(t)
   }, [db, tiers, ready])
   useEffect(() => {
     if (!ready) return
-    const flush = () => api.save(latest.current.db, latest.current.tiers, { keepalive: true }).catch(() => {})
+    const flush = () => api.save(latest.current.db, latest.current.tiers).catch(() => {})
     addEventListener('pagehide', flush)
     return () => removeEventListener('pagehide', flush)
   }, [ready])
 
-  // En cada navegador/dispositivo, GitHub es la fuente central al iniciar sesión.
-  // Se conserva una copia de seguridad local por si había cambios aún no publicados.
+  // Se sincroniza al abrir y cada vez que vuelves a la pestaña (o recuperas la conexión)
   useEffect(() => {
-    let cancelled = false
-    const sync = async () => {
-      try {
-        const p = await api.profile(me.user)
-        const dataKey = `bl-data-${me.user}`
-        const tiersKey = `bl-tiers-${me.user}`
-        const localData = readJSON(dataKey)
-        const localTiers = readJSON(tiersKey) || {}
-        const remoteData = normalize(p.data)
-        const remoteTiers = p.tiers || {}
-
-        if (localData && (
-          JSON.stringify(normalize(localData)) !== JSON.stringify(remoteData) ||
-          JSON.stringify(localTiers) !== JSON.stringify(remoteTiers)
-        )) {
-          localStorage.setItem(`bl-backup-${me.user}`, JSON.stringify({
-            savedAt: new Date().toISOString(), data: localData, tiers: localTiers
-          }))
-        }
-
-        if (!cancelled) {
-          setDb(remoteData)
-          setTiers(remoteTiers)
-        }
-      } catch {
-        // Si el usuario todavía no ha publicado, conserva los datos locales existentes.
-      } finally {
-        if (!cancelled) setReady(true)
-      }
-    }
-    sync()
-    return () => { cancelled = true }
+    connect(() => ({ data: latest.current.db, tiers: latest.current.tiers }), s => {
+      latest.current = { db: s.data, tiers: s.tiers }
+      setDb(s.data)
+      setTiers(s.tiers)
+    })
+    const pull = () => document.visibilityState === 'visible' && sync().then(setStatus, e => setStatus(e.message)).finally(() => setReady(true))
+    pull()
+    addEventListener('focus', pull)
+    addEventListener('online', pull)
+    return () => { removeEventListener('focus', pull); removeEventListener('online', pull); connect(null, () => {}) }
   }, [me.user])
 
   const publishNow = async () => {
@@ -97,7 +75,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
       if (!token) return
       setGhConf({ ...c, repo: repo.trim().replace(/^https:\/\/github.com\//, ''), token: token.trim() })
     }
-    try { await api.save(db, tiers); await publish(); alert('Publicado. Los amigos lo verán en cuanto termine el despliegue (~1 min).') }
+    try { await api.save(db, tiers); await publish(); setStatus('ok'); alert('Guardado en GitHub. Los amigos lo verán en cuanto termine el despliegue (~1 min).') }
     catch (e) { alert(e.message); if (/token|permiso/i.test(e.message)) setGhConf({ ...ghConf(), token: '' }) }
   }
 
@@ -128,6 +106,11 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   return (
     <>
       <Header tab={tab} setTab={t => go(t === 'home' ? '' : t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
+      {status !== 'ok' && (
+        <button className="syncmsg" onClick={publishNow} role="status">
+          {status === 'pending' ? 'Guardando…' : status === 'local' ? 'Cambios solo en este navegador. Toca para conectar GitHub' : status + '. Toca para reintentar'}
+        </button>
+      )}
       {tab === 'home' ? <Home key="home" user={me.user} db={db} tiers={tiers} setTiers={setTiers} />
         : tab === 'friends' ? <Friends key="friends" friend={a} sub={b} view={c} />
         : tab === 'phrases' ? <Phrases key="phrases" user={me.user} tiers={tiers} setTiers={setTiers} />
