@@ -43,27 +43,40 @@ export default function Home({ user, db, tiers, setTiers }) {
     setEdit(null)
   }
   // Clasificación: más conseguidos primero; los empates comparten puesto
-  const people = [{ user, goals: mine, me: true }, ...others]
+  const [claim, setClaim] = useState(null) // dueño del bonus que se está marcando
+  const myBonus = tiers.__bonus || {} // { dueño: título del bonus que me he pasado }
+  const toggleBonus = (owner, title) => {
+    const next = { ...myBonus }
+    if (next[owner] === title) delete next[owner]; else next[owner] = title
+    setTiers({ ...tiers, __bonus: next })
+    setClaim(null)
+  }
+  const everyone = [{ user, goals: mine, bonus: myBonus, me: true }, ...others]
+  // Un punto extra solo cuenta si ese sigue siendo el bonus de su dueño
+  const bonusOf = owner => everyone.find(p => p.user === owner)?.goals?.[5]?.title
+  const winners = owner => everyone.filter(p => p.user !== owner && bonusOf(owner) && p.bonus?.[owner] === bonusOf(owner))
+  const people = everyone
     .map(p => {
       const goals = Array.from({ length: SLOTS }, (_, i) => p.goals?.[i] || null)
-      return { ...p, goals, n: goals.filter(x => x?.title).length, d: goals.filter(x => x?.done).length }
+      const extra = everyone.filter(q => winners(q.user).some(w => w.user === p.user)).length
+      return { ...p, goals, extra, n: goals.slice(0, 5).filter(x => x?.title).length, d: goals.slice(0, 5).filter(x => x?.done).length }
     })
-    .sort((a, b) => b.d - a.d)
+    .sort((a, b) => (b.d + b.extra) - (a.d + a.extra))
 
   return (
     <main className="page race">
       {people.map((p, pi) => {
-        const rank = people.findIndex(q => q.d === p.d) + 1
-        const lead = rank === 1 && p.d > 0
+        const rank = people.findIndex(q => q.d + q.extra === p.d + p.extra) + 1
+        const lead = rank === 1 && p.d + p.extra > 0
         return (
           <section className={`lane ${lead ? 'lead' : ''}`} key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
             <span className="lbg" aria-hidden>{p.user}</span>
             <header>
-              {people[0].d > 0 && <span className="rank">{rank}<small>º</small></span>}
+              {people[0].d + people[0].extra > 0 && <span className="rank">{rank}<small>º</small></span>}
               <div className="ring" style={{ '--p': p.n ? p.d / p.n : 0 }}><span>{p.user[0].toUpperCase()}</span></div>
               <div className="who">
                 <h2>{p.user}{lead && <Crown size={20} fill="currentColor" aria-label="líder" />}{p.me && <i>tú</i>}</h2>
-                <small>{p.d} de {p.n} conseguidos</small>
+                <small>{p.d} de {p.n} conseguidos{p.extra > 0 && <b className="extra"> · +{p.extra}</b>}</small>
               </div>
             </header>
             <div className="covers">
@@ -72,13 +85,18 @@ export default function Home({ user, db, tiers, setTiers }) {
                 return (
                   <button key={i} title={title} aria-label={`${title}${x?.done ? ', conseguido' : ''}`}
                     className={`cv ${i === 5 ? 'bonus' : ''} ${x?.title ? '' : 'empty'} ${x?.done ? 'done' : ''}`}
-                    onClick={p.me ? () => setEdit(i) : undefined}>
+                    onClick={p.me ? () => setEdit(i) : i === 5 && x?.title ? () => setClaim(p.user) : undefined}>
                     <span className="art" style={x?.img ? { backgroundImage: `url("${fast(x.img).replace(/"/g, '%22')}")` } : undefined}>
                       {!x?.title && p.me && <Plus size={22} />}
                       {x?.title && !x.img && <em>{x.title}</em>}
                     </span>
                     {x?.done && <span className="stamp"><Check size={14} strokeWidth={3.5} /></span>}
                     {i === 5 && <span className="tag">Bonus</span>}
+                    {i === 5 && winners(p.user).length > 0 && (
+                      <span className="winners" title={'Completado por ' + winners(p.user).map(w => w.user).join(', ')}>
+                        {winners(p.user).map(w => <i key={w.user} style={{ '--wh': userHue(w.user) }}>{w.user[0].toUpperCase()}</i>)}
+                      </span>
+                    )}
                     <span className="name">{title}</span>
                   </button>
                 )
@@ -87,6 +105,19 @@ export default function Home({ user, db, tiers, setTiers }) {
           </section>
         )
       })}
+      {claim && bonusOf(claim) && (
+        <div className="gmodal" onClick={() => setClaim(null)}>
+          <div onClick={e => e.stopPropagation()}>
+            <div className="geditor">
+              <b>Bonus de {claim}: {bonusOf(claim)}</b>
+              <div className="gbtns">
+                <button className="btn ghost" onClick={() => setClaim(null)}>Cancelar</button>
+                <button className="btn" onClick={() => toggleBonus(claim, bonusOf(claim))}>{myBonus[claim] === bonusOf(claim) ? 'Quitar mi punto' : 'Me lo he pasado'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {edit != null && <div className="gmodal" onClick={() => setEdit(null)}><div onClick={e => e.stopPropagation()}><Editor key={edit} goal={mine[edit]} games={db.games} onSave={x => setSlot(edit, x)} onClose={() => setEdit(null)} /></div></div>}
     </main>
   )

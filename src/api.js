@@ -79,7 +79,7 @@ export const api = {
     const names = Object.keys(await users()).filter(u => u !== me)
     return Promise.all(names.map(async user => {
       const p = await get(`data/${user}.json`).catch(() => null)
-      return { user, goals: p?.tiers?.__goals || [] }
+      return { user, goals: p?.tiers?.__goals || [], bonus: p?.tiers?.__bonus || {} }
     }))
   },
   async profile(user) {
