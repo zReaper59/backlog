@@ -615,3 +615,19 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
   .covers { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
   .cv .name { font-size: 11px; }
 }
+
+/* Versión sobria: fondo neutro y el color de cada persona solo como acento */
+.lane { color: var(--ink); background: linear-gradient(180deg, hsl(var(--ph) 60% 55% / .12), transparent 130px), var(--solid); border: 1px solid var(--line); border-top: 3px solid hsl(var(--ph) 55% 55%); border-radius: 18px; box-shadow: none; }
+.lane.lead { border-color: #d9a72e; box-shadow: none; }
+.lane.lead::after, .lbg { display: none; }
+.who h2 { color: var(--ink); }
+.who small { color: var(--muted); opacity: 1; }
+.lead .rank, .who h2 svg { color: #d9a72e; }
+.who h2 i { background: var(--line); color: var(--ink); }
+.ring { background: conic-gradient(hsl(var(--ph) 60% 52%) calc(var(--p) * 1turn), var(--line) 0); }
+.ring span { color: #fff; background: hsl(var(--ph) 45% 45%); }
+.cv .art { background-color: var(--line); box-shadow: 0 8px 16px -12px #0009; }
+.cv.empty .art { border-color: var(--muted); box-shadow: none; }
+.cv.done .art { box-shadow: 0 0 0 2px #22c55e; }
+.cv.bonus .art { outline: 1px solid #d9a72e; }
+.tag { background: #d9a72e; color: #fff; }
