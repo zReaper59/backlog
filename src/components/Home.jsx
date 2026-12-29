@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Crown, Plus, X } from 'lucide-react'
 import { api } from '../api.js'
 import { userHue } from '../data.js'
@@ -34,6 +34,23 @@ function Editor({ goal, games, onSave, onClose }) {
 export default function Home({ user, db, tiers, setTiers }) {
   const [others, setOthers] = useState([])
   const [edit, setEdit] = useState(null)
+  const page = useRef(null)
+  // Portadas lo más grandes posible sin salirse de la ventana (2 columnas × 3 filas por persona)
+  useLayoutEffect(() => {
+    const el = page.current
+    const fit = () => {
+      const lanes = el.querySelectorAll('.lane')
+      const z = parseFloat(getComputedStyle(document.getElementById('root')).zoom) || 1
+      const head = lanes[0]?.querySelector('header').offsetHeight || 50
+      const height = (innerHeight - el.getBoundingClientRect().top - scrollY) / z
+      const byHeight = (height - head - 72) / 3 / 1.5
+      const byWidth = ((el.clientWidth - 24 - 10 * (lanes.length - 1)) / lanes.length - 36) / 2
+      el.style.setProperty('--w', Math.max(90, Math.floor(Math.min(byHeight, byWidth))) + 'px')
+    }
+    fit()
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  })
   useEffect(() => { api.goals().then(setOthers).catch(() => {}) }, [])
 
   const mine = Array.from({ length: SLOTS }, (_, i) => (tiers.__goals || [])[i] || null)
@@ -64,7 +81,7 @@ export default function Home({ user, db, tiers, setTiers }) {
     .sort((a, b) => (b.d + b.extra) - (a.d + a.extra))
 
   return (
-    <main className="page race">
+    <main className="page race" ref={page}>
       {people.map((p, pi) => {
         const rank = people.findIndex(q => q.d + q.extra === p.d + p.extra) + 1
         const lead = rank === 1 && p.d + p.extra > 0

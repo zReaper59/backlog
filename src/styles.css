@@ -638,3 +638,13 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, trans
 
 .syncmsg { position: fixed; right: 14px; bottom: 14px; z-index: 90; max-width: calc(100vw - 28px); padding: 9px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--solid); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 600; box-shadow: 0 8px 24px -10px #0008; cursor: pointer; }
 @media (max-width: 760px) { .syncmsg { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+
+/* Escritorio: las tarjetas se ciñen a las portadas y la cabecera se alinea con ellas */
+@media (min-width: 1101px) {
+  .page.race { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; justify-content: safe center; gap: 10px; padding: 12px; min-height: 0; }
+  .lane { padding: 12px; gap: 14px; }
+  .lane header { justify-content: flex-start; }
+  .covers { grid-template-columns: repeat(2, var(--w, 140px)); gap: 8px; max-width: none; width: auto; margin: 0; }
+  .who { width: 0; flex: 1; }
+  .who h2, .who small { overflow: hidden; text-overflow: ellipsis; }
+}
