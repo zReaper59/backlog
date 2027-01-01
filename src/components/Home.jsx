@@ -88,6 +88,7 @@ export default function Home({ user, db, tiers, setTiers }) {
         return (
           <section className={`lane ${lead ? 'lead' : ''}`} key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
             <header>
+              <span className="av">{p.user[0].toUpperCase()}</span>
               <div className="who">
                 <h2>{p.user}{lead && <Crown size={15} fill="currentColor" aria-label="líder" />}{p.me && <i>tú</i>}</h2>
                 <small>{p.d} de {p.n} conseguidos{p.extra > 0 && <b className="extra"> · +{p.extra}</b>}</small>
