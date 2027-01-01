@@ -1,24 +1,25 @@
 import { useMemo, useState } from 'react'
-import { Plus, Search, Pencil, Calendar, X, LayoutGrid, ListOrdered } from 'lucide-react'
-import { CATS, STATUS_KEYS, STATUS_ICON, itemAccent, catAccent, fmtDate } from '../data.js'
+import { Plus, Search, Pencil, Calendar, X, LayoutGrid, ListOrdered, RotateCcw } from 'lucide-react'
+import { CATS, STATUS_KEYS, STATUS_ICON, itemAccent, catAccent, fmtDate, fmtDur } from '../data.js'
 import { Poster, fast, StatusPill, Ring } from './Poster.jsx'
 import Drawer from './Drawer.jsx'
 import Tierlist from './Tierlist.jsx'
 
 const SORTS = { recent: 'Más recientes', score: 'Mejor nota', title: 'A - Z', start: 'Fecha de inicio' }
 
-export default function Category({ k, items, view, setView, onSave, onDelete, tiers, setTiers, readOnly }) {
+export default function Category({ k, items, focusId, onSave, onDelete, tiers, setTiers, readOnly }) {
   const c = CATS[k]
-  const [sel, setSel] = useState(null)
+  const [sel, setSel] = useState(focusId)
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('recent')
+  const [view, setView] = useState('list')
   const [edit, setEdit] = useState(null) // null | 'new' | id
 
   const cur = items.find(i => i.id === sel) || null
 
   const list = useMemo(() => {
-    const l = items.filter(i => (filter === 'all' || i.status === filter) && (!q || JSON.stringify(i).toLowerCase().includes(q.toLowerCase())))
+    const l = items.filter(i => (filter === 'all' || (filter === 'replay' ? i.replay === 'Sí' : i.status === filter)) && (!q || JSON.stringify(i).toLowerCase().includes(q.toLowerCase())))
     if (sort === 'score') l.sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
     if (sort === 'title') l.sort((a, b) => (a.title || '').localeCompare(b.title || ''))
     if (sort === 'start') l.sort((a, b) => (b.start || '').localeCompare(a.start || ''))
@@ -30,8 +31,8 @@ export default function Category({ k, items, view, setView, onSave, onDelete, ti
   const avg = scored.length ? Math.round(scored.reduce((a, i) => a + i.score, 0) / scored.length) : '—'
   const count = st => items.filter(i => i.status === st).length
   const top = [...scored].sort((a, b) => b.score - a.score).slice(0, 4)
-  const extra = { games: ['hours', 'Horas jugadas'], movies: ['runtime', 'Minutos vistos'], series: ['episode', 'Episodios vistos'], music: ['listens', 'Escuchas'], books: ['page', 'Páginas leídas'] }[k]
-  const extraSum = items.reduce((a, i) => a + (Number(i[extra[0]]) || 0), 0)
+  const extra = { games: ['hours', 'Horas jugadas'], movies: ['runtime', 'Tiempo visto', fmtDur, i => i.status === 'done'], series: ['watchedMin', 'Tiempo visto', fmtDur], music: ['listens', 'Escuchas'], books: ['page', 'Páginas leídas'] }[k]
+  const extraSum = items.filter(extra[3] || (() => true)).reduce((a, i) => a + (Number(i[extra[0]]) || 0), 0)
   const editing = edit && edit !== 'new' ? items.find(i => i.id === edit) : null
   const metas = cur ? [cur.start && [Calendar, `Inicio · ${fmtDate(cur.start)}`], cur.end && [Calendar, `Fin · ${fmtDate(cur.end)}`], ...c.meta(cur)].filter(Boolean) : []
 
@@ -100,7 +101,7 @@ export default function Category({ k, items, view, setView, onSave, onDelete, ti
               </div>
               <div className="sumgrid">
                 <div><b>{items.length}</b><span>Total</span></div>
-                <div><b>{extraSum}</b><span>{extra[1]}</span></div>
+                <div><b>{extra[2] ? extra[2](extraSum) : extraSum}</b><span>{extra[1]}</span></div>
               </div>
               <div className="sumdist">
                 {STATUS_KEYS.map(s => {
@@ -123,10 +124,10 @@ export default function Category({ k, items, view, setView, onSave, onDelete, ti
         <div className="wallbar">
           <h2>{c.name} <em>{list.length}</em></h2>
           <div className="chips">
-            {['all', ...STATUS_KEYS].map(s => {
-              const I = STATUS_ICON[s]
-              const n = s === 'all' ? items.length : items.filter(i => i.status === s).length
-              return <button key={s} className={`chip ${filter === s ? 'on' : ''}`} onClick={() => setFilter(s)}><I size={14} />{s === 'all' ? 'Todo' : c.verbs[s]} <em>{n}</em></button>
+            {['all', ...STATUS_KEYS, ...(k === 'games' ? ['replay'] : [])].map(s => {
+              const I = s === 'replay' ? RotateCcw : STATUS_ICON[s]
+              const n = s === 'all' ? items.length : s === 'replay' ? items.filter(i => i.replay === 'Sí').length : items.filter(i => i.status === s).length
+              return <button key={s} className={`chip ${filter === s ? 'on' : ''}`} onClick={() => setFilter(s)}><I size={14} />{s === 'all' ? 'Todo' : s === 'replay' ? 'Rejugados' : c.verbs[s]} <em>{n}</em></button>
             })}
           </div>
           <div className="tools">
@@ -145,6 +146,7 @@ export default function Category({ k, items, view, setView, onSave, onDelete, ti
               <button className="cardbtn" onClick={() => { setSel(cur?.id === i.id ? null : i.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
                 <Poster item={i} k={k}>
                   <span className="st">{(() => { const I = STATUS_ICON[i.status]; return <I size={14} /> })()}</span>
+                  {i.replay === 'Sí' && <span className="rp" title="Rejugado"><RotateCcw size={13} /></span>}
                   {i.score != null && <span className="sc" style={{ "--s": i.score + "%" }}>{i.score}</span>}
                 </Poster>
                 <b>{i.title || 'Sin título'}</b>

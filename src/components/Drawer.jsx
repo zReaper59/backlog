@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Check, Trash2 } from 'lucide-react'
-import { CATS, STATUS_KEYS, itemAccent, catAccent, today } from '../data.js'
+import { CATS, STATUS_KEYS, itemAccent, catAccent, today, fmtDur } from '../data.js'
+import { seriesMinutes } from '../tvmaze.js'
 import { Poster } from './Poster.jsx'
 
 const blank = { title: '', status: 'pending', score: '' }
@@ -23,10 +24,32 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
     end: v === 'done' && !p.end ? today() : p.end,
   }))
 
-  const submit = e => {
+  // Series: minutos vistos hasta la temporada/episodio indicados
+  const [tv, setTv] = useState({ busy: false, msg: '' })
+  const tvKey = x => [x.title, x.season, x.episode, x.status].join('|')
+  const lookup = async x => {
+    const r = await seriesMinutes(x.title.trim(), x.season, x.episode, x.status)
+    return r && { watchedMin: r.minutes, tvName: r.name, tvKey: tvKey(x), totalSeasons: x.totalSeasons || r.seasons || '' }
+  }
+  const calc = async () => {
+    if (!d.title?.trim()) return setTv({ busy: false, msg: 'Escribe primero el título.' })
+    setTv({ busy: true, msg: '' })
+    try {
+      const p = await lookup(d)
+      if (!p) return setTv({ busy: false, msg: 'No he encontrado esa serie en TVmaze.' })
+      setD(x => ({ ...x, ...p }))
+      setTv({ busy: false, msg: `${fmtDur(p.watchedMin)} vistos · TVmaze: «${p.tvName}»` })
+    } catch { setTv({ busy: false, msg: 'No se pudo conectar con TVmaze.' }) }
+  }
+
+  const submit = async e => {
     e.preventDefault()
-    const out = { ...d, score: d.score === '' || d.score == null ? null : Math.max(0, Math.min(100, +d.score)) }
+    let out = { ...d, score: d.score === '' || d.score == null ? null : Math.max(0, Math.min(100, +d.score)) }
     if (out.img !== item?.img) { delete out.hue; delete out.sat }
+    if (k === 'series' && out.title?.trim() && out.tvKey !== tvKey(out)) {
+      setTv({ busy: true, msg: 'Calculando duración…' })
+      try { out = { ...out, ...(await lookup(out)) } } catch { /* se guarda igualmente */ }
+    }
     onSave(out)
   }
 
@@ -65,11 +88,24 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
             </label>
             {input('start', 'Fecha de inicio', 'date')}
             {input('end', 'Fecha de fin', 'date')}
-            {c.fields.map(([n, l, t, x]) => t === 'select' ? (
+            {c.fields.map(([n, l, t, x]) => t === 'hm' ? (
+              <label key={n}>{l}
+                <div className="hm">
+                  <input type="number" min="0" placeholder="h" value={Math.floor((+d[n] || 0) / 60) || ''} onChange={e => set(n, (+e.target.value || 0) * 60 + ((+d[n] || 0) % 60) || '')} />
+                  <input type="number" min="0" max="59" placeholder="min" value={(+d[n] || 0) % 60 || ''} onChange={e => set(n, Math.floor((+d[n] || 0) / 60) * 60 + (+e.target.value || 0) || '')} />
+                </div>
+              </label>
+            ) : t === 'select' ? (
               <label key={n}>{l}
                 <select value={d[n] ?? x[0]} onChange={e => set(n, e.target.value)}>{x.map(o => <option key={o}>{o}</option>)}</select>
               </label>
             ) : <span key={n} style={{ display: 'contents' }}>{input(n, l, t, x)}</span>)}
+            {k === 'series' && (
+              <div className="full tvbox">
+                <button type="button" className="btn ghost" onClick={calc} disabled={tv.busy}>{tv.busy ? 'Calculando…' : 'Calcular tiempo visto'}</button>
+                <span>{tv.msg || (d.watchedMin ? `${fmtDur(d.watchedMin)} vistos${d.tvName ? ` · TVmaze: «${d.tvName}»` : ''}` : 'Se calcula solo al guardar, con TVmaze.')}</span>
+              </div>
+            )}
             {input('img', 'URL de portada (opcional)', 'url', 'https://…', 'full')}
             <label className="full">Notas
               <textarea rows="3" value={d.note ?? ''} placeholder="Opiniones, por qué lo quieres, recomendado por…" onChange={e => set('note', e.target.value)} />

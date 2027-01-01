@@ -1,4 +1,4 @@
-import { Gamepad2, Film, Tv, Headphones, Clock, Play, Check, X, Layers, Calendar, Monitor, BookOpen } from 'lucide-react'
+import { Gamepad2, Film, Tv, Headphones, Clock, Play, Check, X, Layers, Calendar, Monitor, BookOpen, RotateCcw } from 'lucide-react'
 
 export const STORAGE_KEY = 'backlog'
 export const STATUS_KEYS = ['pending', 'doing', 'done', 'drop']
@@ -9,23 +9,23 @@ export const CATS = {
   games: {
     name: 'Videojuegos', Icon: Gamepad2, h: 238, h2: 290, kick: 'Backlog', noun: 'videojuegos', ratio: '2 / 3', min: 150,
     verbs: { pending: 'Pendiente', doing: 'Jugando', done: 'Terminado', drop: 'Abandonado' },
-    fields: [['platform', 'Plataforma', 'text', 'PC, PS5, Switch…'], ['genre', 'Género', 'text', 'RPG, Aventura…'], ['hours', 'Horas jugadas', 'number'], ['pct', 'Progreso %', 'number']],
+    fields: [['platform', 'Plataforma', 'text', 'PC, PS5, Switch…'], ['genre', 'Género', 'text', 'RPG, Aventura…'], ['hours', 'Horas jugadas', 'number'], ['pct', 'Progreso %', 'number'], ['replay', 'Rejugado', 'select', ['No', 'Sí']], ['firstYear', 'Jugado por 1ª vez (año)', 'number', '2019']],
     sub: i => [i.platform, i.genre].filter(Boolean).join(' · '),
-    meta: i => [i.hours && [Clock, `${i.hours} h jugadas`], i.pct && [Play, `${i.pct}% completado`]].filter(Boolean),
+    meta: i => [i.hours && [Clock, `${i.hours} h jugadas`], i.pct && [Play, `${i.pct}% completado`], i.replay === 'Sí' && [RotateCcw, i.firstYear ? `Rejugado · 1ª vez en ${i.firstYear}` : 'Rejugado']].filter(Boolean),
   },
   movies: {
     name: 'Películas', Icon: Film, h: 8, h2: 40, kick: 'Watchlist', noun: 'películas', ratio: '2 / 3', min: 140,
     verbs: { pending: 'Por ver', doing: 'Viendo', done: 'Vista', drop: 'Abandonada' },
-    fields: [['director', 'Director', 'text'], ['year', 'Año', 'number'], ['platform', 'Dónde verla', 'text', 'Netflix, cine…'], ['runtime', 'Duración (min)', 'number']],
+    fields: [['director', 'Director', 'text'], ['year', 'Año', 'number'], ['platform', 'Dónde verla', 'text', 'Netflix, cine…'], ['runtime', 'Duración', 'hm']],
     sub: i => [i.director, i.year].filter(Boolean).join(' · '),
-    meta: i => [i.platform && [Monitor, i.platform], i.runtime && [Clock, `${i.runtime} min`]].filter(Boolean),
+    meta: i => [i.platform && [Monitor, i.platform], i.runtime && [Clock, fmtDur(i.runtime)]].filter(Boolean),
   },
   series: {
     name: 'Series', Icon: Tv, h: 165, h2: 205, kick: 'Watchlist', noun: 'series', ratio: '2 / 3', min: 140,
     verbs: { pending: 'Por ver', doing: 'Viendo', done: 'Terminada', drop: 'Abandonada' },
     fields: [['platform', 'Plataforma', 'text', 'HBO, Netflix…'], ['totalSeasons', 'Temporadas totales', 'number'], ['season', 'Temporada actual', 'number'], ['episode', 'Episodio actual', 'number']],
     sub: i => [i.platform, i.totalSeasons && `${i.totalSeasons} temporadas`].filter(Boolean).join(' · '),
-    meta: i => [(i.season || i.episode) && [Play, `T${i.season || 1} · E${i.episode || 0}`]].filter(Boolean),
+    meta: i => [(i.season || i.episode) && [Play, `T${i.season || 1} · E${i.episode || 0}`], i.watchedMin && [Clock, `${fmtDur(i.watchedMin)} vistos`]].filter(Boolean),
   },
   music: {
     name: 'Música', Icon: Headphones, h: 38, h2: 350, kick: 'Playlist', noun: 'discos', ratio: '1 / 1', min: 170,
@@ -35,7 +35,7 @@ export const CATS = {
     meta: i => [i.year && [Calendar, i.year], i.listens && [Headphones, `${i.listens} escuchas`]].filter(Boolean),
   },
   books: {
-    name: 'Lectura', Icon: BookOpen, h: 95, h2: 140, kick: 'Biblioteca', noun: 'lecturas', ratio: '2 / 3', min: 140,
+    name: 'Libros', Icon: BookOpen, h: 95, h2: 140, kick: 'Biblioteca', noun: 'libros', ratio: '2 / 3', min: 140,
     verbs: { pending: 'Por leer', doing: 'Leyendo', done: 'Leído', drop: 'Abandonado' },
     fields: [['author', 'Autor', 'text'], ['genre', 'Género', 'text', 'Fantasía, Ensayo…'], ['pages', 'Páginas', 'number'], ['page', 'Página actual', 'number']],
     sub: i => [i.author, i.genre].filter(Boolean).join(' · '),
@@ -44,6 +44,12 @@ export const CATS = {
 }
 export const KEYS = Object.keys(CATS)
 
+// 135 -> "2 h 15 min"
+export const fmtDur = m => {
+  m = Math.round(Number(m) || 0)
+  const h = Math.floor(m / 60), r = m % 60
+  return h && r ? `${h} h ${r} min` : h ? `${h} h` : `${r} min`
+}
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 export const today = () => new Date().toISOString().slice(0, 10)
 export const fmtDate = d => (d ? new Date(d + 'T00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '')

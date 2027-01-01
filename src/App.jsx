@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { KEYS, extractHue, loadData, normalize, uid } from './data.js'
-import { api, publish, ghConf, setGhConf, connect, sync } from './api.js'
-import { go, useRoute } from './route.js'
+import { api, publish, ghConf, setGhConf } from './api.js'
 import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
 import Category from './components/Category.jsx'
@@ -9,6 +8,8 @@ import Friends from './components/Friends.jsx'
 import Phrases from './components/Phrases.jsx'
 import Auth from './components/Auth.jsx'
 
+const PAGES = ['home', ...KEYS, 'phrases', 'friends']
+const readTab = () => { const t = location.hash.replace(/^#\/?/, ''); return PAGES.includes(t) ? t : 'home' }
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
 
 export default function App() {
@@ -31,40 +32,27 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   // Cuenta con datos aún sin subir: se importa lo que hubiera guardado en este navegador
   const [db, setDb] = useState(() => (me.data ? normalize(me.data) : loadData()))
   const [tiers, setTiers] = useState(() => (me.data ? me.tiers || {} : readJSON('backlog-tiers') || {}))
-  const [ready, setReady] = useState(false)
-  const [page, a, b, c] = useRoute()
-  const tab = KEYS.includes(page) || page === 'phrases' || page === 'friends' ? page : 'home'
+  const [tab, setTab] = useState(readTab)
+  const [focus, setFocus] = useState(null)
   const tried = useRef(new Set())
   const latest = useRef({ db, tiers })
   latest.current = { db, tiers }
 
-  const [status, setStatus] = useState('ok') // 'ok' | 'pending' | 'local' | mensaje de error
   useEffect(() => {
-    // No guardes la copia local antigua mientras se está descargando la versión de GitHub.
-    if (!ready) return
-    const t = setTimeout(() => api.save(db, tiers, setStatus).catch(() => {}), 500)
+    const t = setTimeout(() => api.save(db, tiers).catch(() => {}), 500)
     return () => clearTimeout(t)
-  }, [db, tiers, ready])
+  }, [db, tiers])
   useEffect(() => {
-    if (!ready) return
-    const flush = () => api.save(latest.current.db, latest.current.tiers).catch(() => {})
+    const flush = () => api.save(latest.current.db, latest.current.tiers, { keepalive: true }).catch(() => {})
     addEventListener('pagehide', flush)
     return () => removeEventListener('pagehide', flush)
-  }, [ready])
+  }, [])
 
-  // Se sincroniza al abrir y cada vez que vuelves a la pestaña (o recuperas la conexión)
+  // Primera vez en este navegador: se descarga lo publicado
   useEffect(() => {
-    connect(() => ({ data: latest.current.db, tiers: latest.current.tiers }), s => {
-      latest.current = { db: s.data, tiers: s.tiers }
-      setDb(s.data)
-      setTiers(s.tiers)
-    })
-    const pull = () => document.visibilityState === 'visible' && sync().then(setStatus, e => setStatus(e.message)).finally(() => setReady(true))
-    pull()
-    addEventListener('focus', pull)
-    addEventListener('online', pull)
-    return () => { removeEventListener('focus', pull); removeEventListener('online', pull); connect(null, () => {}) }
-  }, [me.user])
+    if (me.data) return
+    api.profile(me.user).then(p => { setDb(normalize(p.data)); setTiers(p.tiers || {}) }).catch(() => {})
+  }, [])
 
   const publishNow = async () => {
     const c = ghConf()
@@ -75,7 +63,7 @@ function Backlog({ me, theme, setTheme, onLogout }) {
       if (!token) return
       setGhConf({ ...c, repo: repo.trim().replace(/^https:\/\/github.com\//, ''), token: token.trim() })
     }
-    try { await api.save(db, tiers); await publish(); setStatus('ok'); alert('Guardado en GitHub. Los amigos lo verán en cuanto termine el despliegue (~1 min).') }
+    try { await api.save(db, tiers); await publish(); alert('Publicado. Los amigos lo verán en cuanto termine el despliegue (~1 min).') }
     catch (e) { alert(e.message); if (/token|permiso/i.test(e.message)) setGhConf({ ...ghConf(), token: '' }) }
   }
 
@@ -103,18 +91,21 @@ function Backlog({ me, theme, setTheme, onLogout }) {
   }
   const remove = k => id => setDb(d => ({ ...d, [k]: d[k].filter(i => i.id !== id) }))
 
+  const go = (t, id = null) => { setFocus(id); setTab(t); window.scrollTo({ top: 0 }); if (readTab() !== t) location.hash = '/' + t }
+  // Botones atrás/adelante del navegador
+  useEffect(() => {
+    const onHash = () => { setFocus(null); setTab(readTab()); window.scrollTo({ top: 0 }) }
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
+  }, [])
+
   return (
     <>
-      <Header tab={tab} setTab={t => go(t === 'home' ? '' : t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
-      {status !== 'ok' && (
-        <button className="syncmsg" onClick={publishNow} role="status">
-          {status === 'pending' ? 'Guardando…' : status === 'local' ? 'Cambios solo en este navegador. Toca para conectar GitHub' : status + '. Toca para reintentar'}
-        </button>
-      )}
+      <Header tab={tab} setTab={t => go(t)} theme={theme} setTheme={setTheme} user={me.user} onLogout={logout} onPublish={publishNow} />
       {tab === 'home' ? <Home key="home" user={me.user} db={db} tiers={tiers} setTiers={setTiers} />
-        : tab === 'friends' ? <Friends key="friends" friend={a} sub={b} view={c} />
+        : tab === 'friends' ? <Friends key="friends" />
         : tab === 'phrases' ? <Phrases key="phrases" user={me.user} tiers={tiers} setTiers={setTiers} />
-        : <Category key={tab} k={tab} view={a === 'tierlist' ? 'tier' : 'list'} setView={v => go(tab, v === 'tier' && 'tierlist')} items={db[tab]} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
+        : <Category key={tab + (focus || '')} k={tab} items={db[tab]} focusId={focus} onSave={save(tab)} onDelete={remove(tab)} tiers={tiers} setTiers={setTiers} />}
     </>
   )
 }
