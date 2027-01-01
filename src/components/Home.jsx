@@ -43,8 +43,8 @@ export default function Home({ user, db, tiers, setTiers }) {
       const z = parseFloat(getComputedStyle(document.getElementById('root')).zoom) || 1
       const head = lanes[0]?.querySelector('header').offsetHeight || 50
       const height = (innerHeight - el.getBoundingClientRect().top - scrollY) / z
-      const byHeight = (height - head - 72) / 3 / 1.5
-      const byWidth = ((el.clientWidth - 24 - 10 * (lanes.length - 1)) / lanes.length - 36) / 2
+      const byHeight = (height - head - 250) / 4.5
+      const byWidth = ((el.clientWidth - 40 - 16 * (lanes.length - 1)) / lanes.length - 48) / 2
       el.style.setProperty('--w', Math.max(90, Math.floor(Math.min(byHeight, byWidth))) + 'px')
     }
     fit()
@@ -87,15 +87,14 @@ export default function Home({ user, db, tiers, setTiers }) {
         const lead = rank === 1 && p.d + p.extra > 0
         return (
           <section className={`lane ${lead ? 'lead' : ''}`} key={p.user} style={{ '--ph': userHue(p.user), '--i': pi }}>
-            <span className="lbg" aria-hidden>{p.user}</span>
             <header>
-              {people[0].d + people[0].extra > 0 && <span className="rank">{rank}<small>º</small></span>}
-              <div className="ring" style={{ '--p': p.n ? p.d / p.n : 0 }}><span>{p.user[0].toUpperCase()}</span></div>
               <div className="who">
-                <h2>{p.user}{lead && <Crown size={20} fill="currentColor" aria-label="líder" />}{p.me && <i>tú</i>}</h2>
+                <h2>{p.user}{lead && <Crown size={15} fill="currentColor" aria-label="líder" />}{p.me && <i>tú</i>}</h2>
                 <small>{p.d} de {p.n} conseguidos{p.extra > 0 && <b className="extra"> · +{p.extra}</b>}</small>
               </div>
+              {people[0].d + people[0].extra > 0 && <span className="rank">{rank}º</span>}
             </header>
+            <div className="bar"><i style={{ width: `${p.n ? p.d / p.n * 100 : 0}%` }} /></div>
             <div className="covers">
               {p.goals.map((x, i) => {
                 const title = x?.title || (p.me ? 'Elegir juego' : 'Sin elegir')
