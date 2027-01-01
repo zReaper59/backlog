@@ -9,14 +9,14 @@ export const CATS = {
   games: {
     name: 'Videojuegos', Icon: Gamepad2, h: 238, h2: 290, kick: 'Backlog', noun: 'videojuegos', ratio: '2 / 3', min: 150,
     verbs: { pending: 'Pendiente', doing: 'Jugando', done: 'Terminado', drop: 'Abandonado' },
-    fields: [['platform', 'Plataforma', 'text', 'PC, PS5, Switch…'], ['genre', 'Género', 'text', 'RPG, Aventura…'], ['hours', 'Horas jugadas', 'number'], ['pct', 'Progreso %', 'number'], ['replay', 'Rejugado', 'select', ['No', 'Sí']], ['firstYear', 'Jugado por 1ª vez (año)', 'number', '2019']],
+    fields: [['platform', 'Plataforma', 'select', ['Steam / PC', 'PS4 / PS5', 'Switch']], ['genre', 'Género', 'text', 'RPG, Aventura…'], ['hours', 'Horas jugadas', 'number'], ['replay', 'Rejugado', 'select', ['No', 'Sí']]],
     sub: i => [i.platform, i.genre].filter(Boolean).join(' · '),
-    meta: i => [i.hours && [Clock, `${i.hours} h jugadas`], i.pct && [Play, `${i.pct}% completado`], i.replay === 'Sí' && [RotateCcw, i.firstYear ? `Rejugado · 1ª vez en ${i.firstYear}` : 'Rejugado']].filter(Boolean),
+    meta: i => [i.hours && [Clock, `${i.hours} h jugadas`], i.replay === 'Sí' && [RotateCcw, 'Rejugado']].filter(Boolean),
   },
   movies: {
     name: 'Películas', Icon: Film, h: 8, h2: 40, kick: 'Watchlist', noun: 'películas', ratio: '2 / 3', min: 140,
     verbs: { pending: 'Por ver', doing: 'Viendo', done: 'Vista', drop: 'Abandonada' },
-    fields: [['director', 'Director', 'text'], ['year', 'Año', 'number'], ['platform', 'Dónde verla', 'text', 'Netflix, cine…'], ['runtime', 'Duración', 'hm']],
+    fields: [['director', 'Director', 'text'], ['year', 'Año', 'number'], ['platform', 'Dónde verla', 'select', ['Netflix', 'HBO', 'Prime Video', 'Disney+', 'Apple TV', 'Otro', 'Siete Mares']], ['runtime', 'Duración', 'hm']],
     sub: i => [i.director, i.year].filter(Boolean).join(' · '),
     meta: i => [i.platform && [Monitor, i.platform], i.runtime && [Clock, fmtDur(i.runtime)]].filter(Boolean),
   },

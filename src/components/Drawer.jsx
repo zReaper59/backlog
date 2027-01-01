@@ -34,7 +34,7 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
       return r && { patch: { watchedMin: r.minutes, tvName: r.name, lookupKey: keyOf(x), totalSeasons: x.totalSeasons || r.seasons || '' }, msg: `${fmtDur(r.minutes)} vistos · TVmaze: «${r.name}»` }
     }
     const r = await movieInfo(x.title.trim(), x.year)
-    return r && { patch: { director: r.director || x.director || '', runtime: r.minutes || x.runtime || '', year: x.year || r.year, lookupKey: keyOf(x) }, msg: `${r.director || 'Sin director'} · ${r.minutes ? fmtDur(r.minutes) : 'sin duración'} · iTunes: «${r.name}» (${r.year})` }
+    return r && { patch: { director: r.director || x.director || '', runtime: r.minutes || x.runtime || '', year: x.year || r.year, lookupKey: keyOf(x) }, msg: `${r.director || 'Sin director'} · ${r.minutes ? fmtDur(r.minutes) : 'sin duración'} · Wikidata: «${r.name}» (${r.year})` }
   }
   const calc = async () => {
     if (!d.title?.trim()) return setTv({ busy: false, msg: 'Escribe primero el título.' })
@@ -103,7 +103,12 @@ export default function Drawer({ k, item, onSave, onDelete, onClose }) {
               </label>
             ) : t === 'select' ? (
               <label key={n}>{l}
-                <select value={d[n] ?? x[0]} onChange={e => set(n, e.target.value)}>{x.map(o => <option key={o}>{o}</option>)}</select>
+                {/* La plataforma empieza vacía (no se marca una por defecto) y conserva valores antiguos escritos a mano */}
+                <select value={d[n] ?? (n === 'platform' ? '' : x[0])} onChange={e => set(n, e.target.value)}>
+                  {n === 'platform' && <option value="">—</option>}
+                  {d[n] && !x.includes(d[n]) && <option>{d[n]}</option>}
+                  {x.map(o => <option key={o}>{o}</option>)}
+                </select>
               </label>
             ) : <span key={n} style={{ display: 'contents' }}>{input(n, l, t, x)}</span>)}
             {(k === 'series' || k === 'movies') && (
