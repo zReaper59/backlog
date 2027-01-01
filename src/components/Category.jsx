@@ -7,13 +7,12 @@ import Tierlist from './Tierlist.jsx'
 
 const SORTS = { recent: 'Más recientes', score: 'Mejor nota', title: 'A - Z', start: 'Fecha de inicio' }
 
-export default function Category({ k, items, focusId, onSave, onDelete, tiers, setTiers, readOnly }) {
+export default function Category({ k, items, view, setView, onSave, onDelete, tiers, setTiers, readOnly }) {
   const c = CATS[k]
-  const [sel, setSel] = useState(focusId)
+  const [sel, setSel] = useState(null)
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('recent')
-  const [view, setView] = useState('list')
   const [edit, setEdit] = useState(null) // null | 'new' | id
 
   const cur = items.find(i => i.id === sel) || null
